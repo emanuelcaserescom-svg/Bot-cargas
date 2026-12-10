@@ -1,16 +1,28 @@
 const { Client, LocalAuth } = require('whatsapp-web.js');
 const qrcode = require('qrcode-terminal');
-const client = new Client({ authStrategy: new LocalAuth(), puppeteer: { args: ['--no-sandbox'] } });
-client.on('qr', qr => { qrcode.generate(qr, { small: true }); });
-client.on('ready', () => { console.log('Bot listo!'); });
-client.on('message', async msg => {
-  const texto = msg.body.toLowerCase();
-  if (texto.includes('cargar')) {
-    msg.reply('Dale! Transferi a este alias: TU_ALIAS_ACA y mandame la foto del comprobante');
-    return;
-  }
-  if (msg.hasMedia) {
-    msg.reply('Ya lo recibi, estoy leyendo tu comprobante... Dame un segundo');
+
+const client = new Client({
+  authStrategy: new LocalAuth(),
+  puppeteer: {
+    headless: true,
+    args: ['--no-sandbox', '--disable-setuid-sandbox', '--disable-dev-shm-usage', '--disable-gpu']
   }
 });
+
+client.on('qr', (qr) => {
+  console.log('QR RECIBIDO, escanealo:');
+  qrcode.generate(qr, { small: true });
+});
+
+client.on('ready', () => {
+  console.log('Cliente listo!');
+});
+
+client.on('message', async (msg) => {
+  console.log('Mensaje:', msg.body);
+  if (msg.body.toLowerCase() === 'hola') {
+    msg.reply('Hola! Bot de cargas activo.');
+  }
+});
+
 client.initialize();
